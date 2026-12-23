@@ -1,2 +1,1 @@
-# Radau
-take dowm the pcf
+# fuck pivot
