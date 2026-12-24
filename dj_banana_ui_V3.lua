@@ -1890,7 +1890,7 @@ end
 
 -- Explicit arm poses: right-pointing when collapsed, down-pointing when expanded.
 -- The arms are tweened directly instead of rotating a parent container.
-local ChevronPoses = {
+ChevronPoses = {
 	Right = {
 		{ Position = UDim2.new(0.5, 0, 0.5, -2.9), Rotation = 45 },
 		{ Position = UDim2.new(0.5, 0, 0.5, 2.9), Rotation = -45 },
@@ -1901,7 +1901,7 @@ local ChevronPoses = {
 	},
 }
 
-local function createChevron(parent, expanded)
+function createChevron(parent, expanded)
 	local chevron = make("Frame", {
 		Name = "Chevron",
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -1931,9 +1931,9 @@ local function createChevron(parent, expanded)
 	return chevron, { armA, armB }
 end
 
-local activeTeamPopup = nil
-local activeTeamPopupBackdrop = nil
-local function closeTeamPopup()
+activeTeamPopup = nil
+activeTeamPopupBackdrop = nil
+function closeTeamPopup()
 	if activeTeamPopup ~= nil then
 		local popup = activeTeamPopup
 		activeTeamPopup = nil
@@ -1949,7 +1949,7 @@ local function closeTeamPopup()
 		end)
 	end
 end
-local function parseTeamTokens(raw)
+function parseTeamTokens(raw)
 	local tokens = {}
 	local seen = {}
 	for piece in string.gmatch(tostring(raw or ""), "[^,;\n]+") do
@@ -1961,7 +1961,7 @@ local function parseTeamTokens(raw)
 	end
 	return tokens
 end
-local function getGameTeamNames()
+function getGameTeamNames()
 	local names = {}
 	local ok, teamsService = pcall(function()
 		return game:GetService("Teams")
@@ -1985,7 +1985,7 @@ local function getGameTeamNames()
 	table.sort(names)
 	return names
 end
-local function openTeamPopup(setting, anchor)
+function openTeamPopup(setting, anchor)
 	closeTeamPopup()
 	local names = getGameTeamNames()
 	local tokens = parseTeamTokens(setting.value)
@@ -2116,7 +2116,7 @@ local function openTeamPopup(setting, anchor)
 	activeTeamPopup = popup
 end
 
-local function createSettingControl(parent, setting, order)
+function createSettingControl(parent, setting, order)
 	local kind = setting.kind
 	local height = 34
 	if kind == "slider" then
@@ -2561,7 +2561,7 @@ refreshResizeHandle = function(win)
 	tweenColor(win.grip, "BackgroundColor3", color)
 end
 
-local function createWindow(config)
+function createWindow(config)
 	local saved = savedWindow(config.id)
 	local collapsed = config.defaultCollapsed == true
 	if saved and type(saved.collapsed) == "boolean" then
@@ -2827,7 +2827,7 @@ refreshList = function(win)
 	win.scroller.Size = UDim2.new(1, 0, 0, target)
 end
 
-local function applyChevronPose(win, expanded, instant)
+function applyChevronPose(win, expanded, instant)
 	local pose = expanded and ChevronPoses.Down or ChevronPoses.Right
 	for index, arm in ipairs(win.chevronBars) do
 		local armPose = pose[index]
@@ -3033,7 +3033,7 @@ refreshActionRow = function(action)
 	end
 end
 
-local function createListRow(win, layoutOrder, labelText, name, accentColor, accentVisible, labelColor, background, height, textSize)
+function createListRow(win, layoutOrder, labelText, name, accentColor, accentVisible, labelColor, background, height, textSize)
 	local row = make("TextButton", {
 		Name = name,
 		LayoutOrder = layoutOrder,
@@ -3081,7 +3081,7 @@ local function createListRow(win, layoutOrder, labelText, name, accentColor, acc
 	return row, label, accent
 end
 
-local function createBrandBanner(win)
+function createBrandBanner(win)
 	local banner = make("Frame", {
 		Name = "BrandBanner",
 		LayoutOrder = 1,
@@ -3209,7 +3209,7 @@ setModuleSettingsOpen = function(module, open, persist, immediate)
 	end
 end
 
-local function registerModule(win, categoryId, moduleName, index, layoutOrder)
+function registerModule(win, categoryId, moduleName, index, layoutOrder)
 	local moduleSettings = settingsFor(moduleName)
 	local module = {
 		key = windowKey(categoryId, moduleName),
@@ -3306,7 +3306,7 @@ local function registerModule(win, categoryId, moduleName, index, layoutOrder)
 	table.insert(OrderedModules, module)
 end
 
-local function registerActionRow(win, layoutOrder, config)
+function registerActionRow(win, layoutOrder, config)
 	local style = config.style or "normal"
 	local row, label, accent = createListRow(
 		win,
@@ -3631,7 +3631,7 @@ for _, config in ipairs(ListConfigs) do
 end
 
 -- Standalone Settings window (opened from the BANANA list).
-local settingsWin = createWindow({
+settingsWin = createWindow({
 	id = "settings",
 	title = "SETTINGS",
 	titleSize = 14,
@@ -3650,7 +3650,7 @@ make("UIListLayout", {
 })
 addSpacer(settingsWin.body, 6, 0)
 
-local function addInfoRow(parent, order, labelText, valueText)
+function addInfoRow(parent, order, labelText, valueText)
 	local row = make("Frame", {
 		Name = "Info_" .. labelText,
 		LayoutOrder = order,
@@ -3702,7 +3702,7 @@ for index, category in ipairs(SfxTriggerOrder) do
 	createSettingControl(settingsWin.body, SfxTriggerSettings[category], 10 + index)
 end
 
-local closeSettingsButton = make("TextButton", {
+closeSettingsButton = make("TextButton", {
 	Name = "CloseSettings",
 	LayoutOrder = 17,
 	Size = UDim2.new(1, -20, 0, SettingsCloseHeight),
@@ -3716,8 +3716,8 @@ local closeSettingsButton = make("TextButton", {
 	Parent = settingsWin.body,
 })
 addCorner(closeSettingsButton, 4)
-local closeHovered = false
-local function restCloseSettings()
+closeHovered = false
+function restCloseSettings()
 	tweenColor(closeSettingsButton, "BackgroundColor3", closeHovered and Palette.Header or Palette.Row)
 	tweenColor(closeSettingsButton, "TextColor3", Palette.Text)
 end
@@ -3740,7 +3740,7 @@ end))
 addSpacer(settingsWin.body, 6, 16)
 
 -- Banana Music Player window: own UI on top of the shared WASOR/xzyp engine.
-local musicWin = createWindow({
+musicWin = createWindow({
 	id = "music",
 	title = "MUSIC",
 	titleSize = 14,
@@ -3787,14 +3787,14 @@ make("UIListLayout", {
 })
 addSpacer(musicWin.body, 6, 0)
 
-local musicUi = {}
+musicUi = {}
 
-local function musicFormatTime(seconds)
+function musicFormatTime(seconds)
 	local n = math.max(0, math.floor(seconds or 0))
 	return string.format("%d:%02d", math.floor(n / 60), n % 60)
 end
 
-local function createMusicNowCard()
+function createMusicNowCard()
 	local card = make("Frame", {
 		Name = "NowPlaying",
 		LayoutOrder = 1,
@@ -3854,7 +3854,7 @@ local function createMusicNowCard()
 	return card
 end
 
-local function createMusicSeekRow()
+function createMusicSeekRow()
 	local row = make("Frame", {
 		Name = "Seek",
 		LayoutOrder = 2,
@@ -3918,7 +3918,7 @@ local function createMusicSeekRow()
 	return row
 end
 
-local function createMusicControlsRow()
+function createMusicControlsRow()
 	local row = make("Frame", {
 		Name = "Controls",
 		LayoutOrder = 3,
@@ -3989,7 +3989,7 @@ createSettingControl(musicWin.body, MusicPlayerMaster, 4)
 createSettingControl(musicWin.body, MusicPlayerVolume, 5)
 createSettingControl(musicWin.body, MusicBackgroundVolume, 6)
 
-local tabsRow = make("Frame", {
+tabsRow = make("Frame", {
 	Name = "Tabs",
 	LayoutOrder = 8,
 	Size = UDim2.new(1, -16, 0, 24),
@@ -4028,7 +4028,7 @@ for order, def in ipairs({ { id = "all", label = "ALL" }, { id = "fav", label = 
 	musicUi.tabButtons[def.id] = tabButton
 end
 
-local importRow = make("Frame", {
+importRow = make("Frame", {
 	Name = "SearchRow",
 	LayoutOrder = 9,
 	Size = UDim2.new(1, -16, 0, 26),
@@ -4036,7 +4036,7 @@ local importRow = make("Frame", {
 	BorderSizePixel = 0,
 	Parent = musicWin.body,
 })
-local searchInput = make("TextBox", {
+searchInput = make("TextBox", {
 	Name = "SearchInput",
 	Position = UDim2.new(0, 0, 0, 0),
 	Size = UDim2.new(1, -62, 1, 0),
@@ -4054,7 +4054,7 @@ local searchInput = make("TextBox", {
 })
 addCorner(searchInput, 4)
 musicUi.searchInput = searchInput
-local searchButton = make("TextButton", {
+searchButton = make("TextButton", {
 	Name = "SearchButton",
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.new(1, 0, 0, 0),
@@ -4085,7 +4085,7 @@ musicUi.statusLabel = make("TextLabel", {
 	Parent = musicWin.body,
 })
 
-local musicList = make("ScrollingFrame", {
+musicList = make("ScrollingFrame", {
 	Name = "TrackList",
 	LayoutOrder = 11,
 	Size = UDim2.new(1, -16, 0, 136),
@@ -4111,7 +4111,7 @@ make("UIListLayout", {
 })
 musicUi.list = musicList
 
-local function clearMusicList()
+function clearMusicList()
 	for _, child in ipairs(musicList:GetChildren()) do
 		if child.ClassName ~= "UIListLayout" then
 			child:Destroy()
@@ -4119,7 +4119,7 @@ local function clearMusicList()
 	end
 end
 
-local function addMusicEmptyLabel(text)
+function addMusicEmptyLabel(text)
 	make("TextLabel", {
 		Name = "EmptyLabel",
 		LayoutOrder = 1,
@@ -4135,7 +4135,7 @@ local function addMusicEmptyLabel(text)
 	})
 end
 
-local function rebuildMusicList()
+function rebuildMusicList()
 	clearMusicList()
 	local engine = musicEngine or currentMusicEngine()
 	if not engine then
@@ -4364,7 +4364,7 @@ local function rebuildMusicList()
 	end
 end
 
-local function styleMusicButton(button, active)
+function styleMusicButton(button, active)
 	if active then
 		tweenColor(button, "BackgroundColor3", Palette.Active)
 		tweenColor(button, "TextColor3", Palette.Ink)
@@ -4374,7 +4374,7 @@ local function styleMusicButton(button, active)
 	end
 end
 
-local function musicListSignatureFor()
+function musicListSignatureFor()
 	local parts = { musicTab }
 	if #musicSearchResults > 0 then
 		table.insert(parts, "results")
@@ -4490,7 +4490,7 @@ refreshMusicWindow = function(force)
 	end
 end
 
-local function updateMusicSeek(input)
+function updateMusicSeek(input)
 	if not activeMusicSeek then
 		return
 	end
@@ -4518,7 +4518,7 @@ track(musicUi.seekHit.InputBegan:Connect(function(input)
 	updateMusicSeek(input)
 end))
 
-local function submitMusicSearch()
+function submitMusicSearch()
 	local engine = musicEngine or currentMusicEngine()
 	if not engine then
 		pcall(function()
@@ -4582,7 +4582,7 @@ toggleMusicWindow = function()
 	refreshMusicWindow(true)
 end
 
-local function musicTick(dt)
+function musicTick(dt)
 	if Unloaded then
 		return
 	end
@@ -5089,7 +5089,7 @@ do
 end
 
 
-local toast = make("Frame", {
+toast = make("Frame", {
 	Name = "Toast",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -8),
@@ -5102,7 +5102,7 @@ local toast = make("Frame", {
 })
 addCorner(toast, 6)
 addStroke(toast, Palette.Line, 1, 0)
-local toastLabel = make("TextLabel", {
+toastLabel = make("TextLabel", {
 	BackgroundTransparency = 1,
 	Size = UDim2.new(1, -24, 1, 0),
 	Position = UDim2.new(0, 12, 0, 0),
@@ -5116,7 +5116,7 @@ local toastLabel = make("TextLabel", {
 	Parent = toast,
 })
 
-local gameToast = make("Frame", {
+gameToast = make("Frame", {
 	Name = "GameToast",
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.new(1, 16, 1, -16),
@@ -5129,7 +5129,7 @@ local gameToast = make("Frame", {
 })
 addCorner(gameToast, 6)
 addStroke(gameToast, Palette.Line, 1, 0)
-local gameToastStripe = make("Frame", {
+gameToastStripe = make("Frame", {
 	Name = "Stripe",
 	Position = UDim2.new(0, 4, 0, 4),
 	Size = UDim2.new(0, 2, 1, -8),
@@ -5139,7 +5139,7 @@ local gameToastStripe = make("Frame", {
 	Parent = gameToast,
 })
 addCorner(gameToastStripe, 1)
-local gameToastLabel = make("TextLabel", {
+gameToastLabel = make("TextLabel", {
 	Name = "Label",
 	BackgroundTransparency = 1,
 	Position = UDim2.new(0, 14, 0, 0),
@@ -5155,7 +5155,7 @@ local gameToastLabel = make("TextLabel", {
 	Parent = gameToast,
 })
 
-local function hideToastInstant()
+function hideToastInstant()
 	toastToken += 1
 	cancelTween(toast, "toastIn")
 	cancelTween(toast, "toastOut")
@@ -5214,7 +5214,7 @@ showToast = function(message)
 end
 
 -- Apply saved module state.
-local function applySavedModules()
+function applySavedModules()
 	if type(savedState) ~= "table" then
 		return
 	end
@@ -6575,8 +6575,8 @@ function RuntimeCleanups.moduleActive(module)
 end
 
 -- Shared Friends List helper for harmful modules. Visuals keep their own filters.
-local friendTokenCache = { raw = nil, tokens = {} }
-local robloxFriendCache = {}
+friendTokenCache = { raw = nil, tokens = {} }
+robloxFriendCache = {}
 function RuntimeCleanups.parseFriendTokens()
 	local module = ModuleByName["Friends List"]
 	local raw = ""
@@ -16973,7 +16973,7 @@ task.defer(function()
 	end
 end)
 
-local function showSettingsWindow()
+function showSettingsWindow()
 	openPanel(settingsWin, true)
 end
 
@@ -17042,7 +17042,7 @@ resetModules = function()
 end
 
 -- Global pointer handling for dragging, resizing, sliders, and dragging-versus-clicking.
-local function updateWindowDrag(input)
+function updateWindowDrag(input)
 	if not activeWindowDrag or input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
@@ -17059,7 +17059,7 @@ local function updateWindowDrag(input)
 	activeWindowDrag.pendingPos = clampWindowPos(activeWindowDrag.startPos + delta, win)
 end
 
-local function finishWindowDrag()
+function finishWindowDrag()
 	if not activeWindowDrag then
 		return
 	end
@@ -17075,7 +17075,7 @@ local function finishWindowDrag()
 	end
 end
 
-local function updateResizeDrag(input)
+function updateResizeDrag(input)
 	if not activeResizeDrag or input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
@@ -17093,7 +17093,7 @@ local function updateResizeDrag(input)
 	end
 end
 
-local function updateSliderDrag(input)
+function updateSliderDrag(input)
 	if not activeSliderDrag or input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
@@ -17177,7 +17177,7 @@ track(UserInputService.InputEnded:Connect(function(input)
 	end
 end))
 
-local function isOverlayKey(input)
+function isOverlayKey(input)
 	local key = input.KeyCode
 	return key == Enum.KeyCode.Period or key == Enum.KeyCode.KeypadPeriod
 end
